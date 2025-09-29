@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm ôn tập - Bài 8: Tạm biệt mùa hè</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            font-weight: bold;
+            color: #000080; /* Xanh đậm */
+            font-size: 24px;
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+        }
+        .header marquee {
+            width: 100%;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #d9534f;
+        }
+        .question {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .options div {
+            margin: 5px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .options div:hover {
+            background-color: #f1f1f1;
+        }
+        .options div.selected {
+            background-color: #d4eaff;
+            border-color: #007bff;
+        }
+        .correct {
+            background-color: #dff0d8 !important; /* Xanh lá */
+            border-color: #d6e9c6 !important;
+            color: #3c763d !important;
+        }
+        .incorrect {
+            background-color: #f2dede !important; /* Đỏ */
+            border-color: #ebccd1 !important;
+            color: #a94442 !important;
+        }
+        .hint-container {
+            margin-top: 10px;
+        }
+        .hint-btn {
+            padding: 5px 10px;
+            background-color: #5bc0de;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .hint-text {
+            margin-top: 5px;
+            padding: 10px;
+            background-color: #fcf8e3;
+            border: 1px solid #faebcc;
+            border-radius: 4px;
+            color: #8a6d3b;
+            display: none; /* Ẩn gợi ý ban đầu */
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        #submit-btn {
+            background-color: #5cb85c;
+            color: white;
+        }
+        #review-btn, #retry-btn {
+            background-color: #f0ad4e;
+            color: white;
+            display: none; /* Ẩn nút ban đầu */
+        }
+        #results {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        #results.pass {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+        #results.fail {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        .note {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #fefefe;
+            border-left: 5px solid #f0ad4e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <marquee behavior="scroll" direction="left">Design by cô Thuỳ Vinh</marquee>
+    </div>
+
+    <div class="quiz-container">
+        <h1>Bài ôn tập: Tạm biệt mùa hè</h1>
+        <div id="quiz-body"></div>
+        <div class="btn-container">
+            <button id="submit-btn" class="btn">Nộp bài</button>
+            <button id="review-btn" class="btn">Xem lại bài</button>
+            <button id="retry-btn" class="btn">Làm lại bài</button>
+        </div>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Vì sao đêm trước ngày khai giảng, Diệu nằm mãi mà không ngủ được?",
+                options: [
+                    "Vì Diệu háo hức chờ sớm mai đến lớp.",
+                    "Vì Diệu mắc chứng mất ngủ.",
+                    "Vì Diệu thao thức mong trời sáng.",
+                    "Vì Diệu phải bận tâm suy nghĩ làm thế nào để giúp mẹ vượt qua khó khăn."
+                ],
+                answer: "Vì Diệu háo hức chờ sớm mai đến lớp.",
+                hint: "Hãy nghĩ về cảm xúc của một bạn nhỏ trước ngày tựu trường.",
+                topic: "Chi tiết trong bài đọc"
+            },
+            {
+                question: "Tác giả của bài đọc “Tạm biệt mùa hè” là ai?",
+                options: [
+                    "Trần Tế Xương",
+                    "Hàn Mặc Tử",
+                    "Vũ Thị Huyền Trang",
+                    "Nam Cao"
+                ],
+                answer: "Vũ Thị Huyền Trang",
+                hint: "Tên tác giả có trong phần thông tin của bài đọc.",
+                topic: "Tác giả tác phẩm"
+            },
+            {
+                question: "Mùa hè của Diệu được tác giả mô tả là gì?",
+                options: [
+                    "Đơn giản",
+                    "Tuyệt diệu",
+                    "Buồn chán",
+                    "Vất vả"
+                ],
+                answer: "Đơn giản",
+                hint: "Hãy xem lại cách Diệu trải qua mùa hè với những công việc phụ giúp mẹ.",
+                topic: "Nội dung chính"
+            },
+            {
+                question: "Công việc chiều nào Diệu cũng làm gì?",
+                options: [
+                    "Đi thả diều trên đồng cỏ cùng các bạn trong làng.",
+                    "Theo mẹ đi các vườn thu hái quả.",
+                    "Đi chợ bán hàng phụ giúp mẹ.",
+                    "Theo mẹ đi bắt sâu, nhỏ cỏ."
+                ],
+                answer: "Theo mẹ đi các vườn thu hái quả.",
+                hint: "Đây là một hoạt động thường ngày gắn liền với mùa hè của bạn Diệu.",
+                topic: "Hoạt động của nhân vật"
+            },
+            {
+                question: "Diệu cảm thấy thế nào khi được đến nhiều mảnh vườn với vô vàn trái cây khác nhau?",
+                options: [
+                    "Thích thú",
+                    "Choáng ngợp",
+                    "Vui mừng khôn xiết vì nhà Diệu sắp bán được nhiều tiền",
+                    "Tất cả các phương án trên."
+                ],
+                answer: "Thích thú",
+                hint: "Cảm xúc của Diệu thể hiện sự yêu thích khám phá thiên nhiên.",
+                topic: "Cảm xúc của nhân vật"
+            },
+            {
+                question: "Câu nào sau đây không đúng / không được đề cập đến?",
+                options: [
+                    "Diệu có những buổi ra chợ cùng mẹ trong hè.",
+                    "Khu chợ quê nghèo thật giản dị, gần gũi, thân quen.",
+                    "Diệu giúp mẹ vận chuyển hàng hoá ra chợ mỗi 3 ngày một lần.",
+                    "Diệu yêu những người cô, người bác tảo tần bán từng giỏ cua, mớ tép."
+                ],
+                answer: "Diệu giúp mẹ vận chuyển hàng hoá ra chợ mỗi 3 ngày một lần.",
+                hint: "Hãy tìm chi tiết nào không có trong bài đọc.",
+                topic: "So sánh, đối chiếu chi tiết"
+            },
+            {
+                question: "Những từ ngữ như “nô đùa, nhảy nhót, lộn nhào” chỉ gì?",
+                options: [
+                    "Thao tác",
+                    "Cách hành xử",
+                    "Hoạt động",
+                    "Chào hỏi"
+                ],
+                answer: "Hoạt động",
+                hint: "Các từ này mô tả các hành động vui chơi.",
+                topic: "Từ chỉ hoạt động"
+            },
+            {
+                question: "Mùa hè của Diệu khác gì so với hầu hết các bạn khác?",
+                options: [
+                    "Bạn bè của Diệu được đi biển còn Diệu phải ở nhà.",
+                    "Các bạn khác được chơi cả hè còn Diệu phải đi học thêm suốt mấy tháng trời.",
+                    "Diệu được đi Paris với gia đình còn các bạn cùng lớp chỉ được đi du lịch trong nước.",
+                    "Các bạn khác có những chuyến du lịch kì thú còn Diệu đi làm việc khác."
+                ],
+                answer: "Các bạn khác có những chuyến du lịch kì thú còn Diệu đi làm việc khác.",
+                hint: "Hãy so sánh mùa hè của Diệu với những chuyến đi chơi xa của bạn bè.",
+                topic: "So sánh, liên hệ"
+            },
+            {
+                question: "Đâu là một trải nghiệm của Diệu trong hè?",
+                options: [
+                    "Đi du lịch với gia đình",
+                    "Tham dự fan meeting của Blackpink.",
+                    "Triển khai hệ thống thu hái hoa quả tự động",
+                    "Đến chơi nhà bà cụ Khởi."
+                ],
+                answer: "Đến chơi nhà bà cụ Khởi.",
+                hint: "Đây là một kỷ niệm đặc biệt của Diệu với một người hàng xóm.",
+                topic: "Trải nghiệm của nhân vật"
+            },
+            {
+                question: "Tại sao Diệu thích đến nhà bà cụ mù?",
+                options: [
+                    "Diệu khâm phục sự thông thạo của bà cụ dù bà bị mù.",
+                    "Bà cụ kể cho Diệu nghe rất nhiều câu chuyện thú vị.",
+                    "Bà cụ cho Diệu tiền và tình thương đong đầy dù bà không phải là bà ruột của Diệu.",
+                    "Cả A và B."
+                ],
+                answer: "Cả A và B.",
+                hint: "Diệu học được nhiều điều và cảm thấy thú vị khi ở bên bà cụ.",
+                topic: "Lý giải hành động của nhân vật"
+            },
+            {
+                question: "Tình yêu của Diệu đối với khu chợ quê nghèo cho ta thấy phẩm chất đáng quý gì ở Diệu?",
+                options: [
+                    "Tình yêu quê hương, xóm làng; sự trân trọng những thứ nhỏ nhất quanh ta",
+                    "Tình yêu vũ trụ bao la",
+                    "Cách nhìn cấp tiến về mối quan hệ người người",
+                    "Cả B và C."
+                ],
+                answer: "Tình yêu quê hương, xóm làng; sự trân trọng những thứ nhỏ nhất quanh ta",
+                hint: "Hành động của Diệu thể hiện tình cảm gắn bó với nơi mình sống.",
+                topic: "Phẩm chất nhân vật"
+            },
+            {
+                question: "Những từ ngữ nào sau đây chỉ thời tiết?",
+                options: [
+                    "Gió lốc, bão giật, mưa phùn, oi bức",
+                    "Thiên tai, bệnh dịch, hạn hán, lũ lụt",
+                    "Mưa to gió lớn, phong ba bão táp, trăng mờ, nguyệt thực",
+                    "Triều cường, giông tố, bão, chớp"
+                ],
+                answer: "Gió lốc, bão giật, mưa phùn, oi bức",
+                hint: "Hãy tìm nhóm từ mô tả trạng thái của khí quyển.",
+                topic: "Từ chỉ thời tiết"
+            },
+            {
+                question: "Những từ ngữ nào sau đây chỉ trang phục?",
+                options: [
+                    "Sịp, sắc, hương, thơm",
+                    "Áo cộc tay, quần dài, mũ, quây quần",
+                    "Áo phao, quần bơi, kính bơi, lọ",
+                    "Áo dài, quần đùi, đầm, váy"
+                ],
+                answer: "Áo dài, quần đùi, đầm, váy",
+                hint: "Tìm nhóm từ chỉ các loại quần áo, đồ để mặc.",
+                topic: "Từ chỉ trang phục"
+            },
+            {
+                question: "Thay thế mỗi số bằng một dấu câu cho phù hợp trong đoạn văn: “Tính công năng(1) Một công trình kiến trúc được xây dựng lên trước hết là để giải quyết các vấn đề liên quan đến môi trường sống của con người. Mỗi công trình kiến trúc đều có chức năng riêng của nó, ví dụ(2) công trình chung cư, biệt thự để ở(3) công trình trụ sở/ văn phòng làm việc,…”",
+                options: [
+                    "; : :",
+                    ": : ;",
+                    "; ; ;",
+                    "; ; :"
+                ],
+                answer: ": : ;",
+                hint: "Dấu hai chấm thường dùng để giải thích hoặc liệt kê. Dấu chấm phẩy dùng để ngăn cách các vế có cấu trúc tương tự.",
+                topic: "Sử dụng dấu câu"
+            },
+            {
+                question: "Việc chiều nào Diệu cũng theo mẹ đi nhiều vườn để thu hái quả thể hiện điều gì?",
+                options: [
+                    "Diệu rất nghe lời, phục tùng hiệu lệnh cha mẹ.",
+                    "Diệu là người mạnh mẽ, cứng cỏi, không thèm để tâm đến việc đi du lịch.",
+                    "Diệu chăm ngoan, biết quan tâm, giúp đỡ mẹ.",
+                    "Tất cả các phương án trên."
+                ],
+                answer: "Diệu chăm ngoan, biết quan tâm, giúp đỡ mẹ.",
+                hint: "Hành động này cho thấy đức tính tốt đẹp của bạn Diệu.",
+                topic: "Phẩm chất nhân vật"
+            },
+            {
+                question: "Ta có thể nói Diệu là người thế nào khi đánh giá việc Diệu quan tâm đến bà cụ mù?",
+                options: [
+                    "Diệu là một cô bé đần, tự dưng không đâu đi giúp một người không thân không thích.",
+                    "Diệu là một người nhân hậu, còn bé mà đã biết thương người.",
+                    "Diệu có tâm hồn trong sáng, trái tim sâu thẳm trong tình yêu đôi lứa.",
+                    "Diệu là người xấu, lợi dụng bà cụ để bà cụ kể cho mình nghe những câu chuyện hay."
+                ],
+                answer: "Diệu là một người nhân hậu, còn bé mà đã biết thương người.",
+                hint: "Quan tâm đến người khác, đặc biệt là người già yếu, thể hiện một tấm lòng đẹp.",
+                topic: "Phẩm chất nhân vật"
+            },
+            {
+                question: "Câu nào sau đây không đúng?",
+                options: [
+                    "Diệu không được đi du lịch đó đây như nhiều người khác nhưng em vẫn có những niềm vui nơi quê nhà.",
+                    "Bố cục bài đọc rõ ràng, rành mạch.",
+                    "Cách Diệu tạm biệt mùa hè là cách thức chung mà hầu hết học sinh ở làng quê đều làm để bước vào năm học mới.",
+                    "Bài đọc cho ta những bài học bổ ích."
+                ],
+                answer: "Cách Diệu tạm biệt mùa hè là cách thức chung mà hầu hết học sinh ở làng quê đều làm để bước vào năm học mới.",
+                hint: "Hãy xem xét xem trải nghiệm của Diệu có phải là của tất cả mọi người không.",
+                topic: "Đánh giá, nhận xét"
+            },
+            {
+                question: "Dấu hai chấm (:) trong trường hợp sau được dùng để làm gì? “Cô ấy chỉ ra những nhược điểm của phương pháp này:\n- Thứ nhất, nó gây ô nhiễm môi trường.\n- Thứ hai, nó làm méo mó những chuẩn mực xã hội.\n- Thứ ba, nó hạn chế khả năng của chúng ta trong tương lai.”",
+                options: [
+                    "Để báo hiệu lời nói trực tiếp",
+                    "Để báo hiệu phần liệt kê",
+                    "Để báo hiệu phần giải thích",
+                    "Để báo hiệu cho người nghe rằng người nói muốn thông não cho họ."
+                ],
+                answer: "Để báo hiệu phần liệt kê",
+                hint: "Sau dấu hai chấm là một danh sách các ý được gạch đầu dòng.",
+                topic: "Công dụng của dấu câu"
+            },
+            {
+                question: "Giả sử em phải nói về tình cảm, cảm xúc của em đối với một người bạn. Phần nào sau đây là không cần thiết?",
+                options: [
+                    "Chỉ ra người bạn đó.",
+                    "Điểm mà bạn đó khiến em yêu quý",
+                    "Tình cảm, cảm xúc của em dành cho bạn đó.",
+                    "Sự quan tâm của bố bạn dành cho em"
+                ],
+                answer: "Sự quan tâm của bố bạn dành cho em",
+                hint: "Hãy tập trung vào mối quan hệ giữa em và người bạn đó.",
+                topic: "Viết đoạn văn biểu cảm"
+            },
+            {
+                question: "Chú ý vào cụm “Mùa hè của Diệu là …” xuất hiện ở đoạn 3 và 4. Việc mở đoạn như vậy có tác dụng gì?",
+                options: [
+                    "Nhằm tạo dựng cấu trúc song song, một cấu trúc giúp ích rất nhiều trong các câu chuyện kể về hoạt động trong quá khứ.",
+                    "Loại bỏ đi sự rườm rà của câu mở đầu nếu diễn đạt theo cách thông thường.",
+                    "Nhằm cho thấy khả năng dụng văn khác bọt của tác giả.",
+                    "Nhằm nhấn mạnh vào những kỉ niệm, trải nghiệm khó quên, những thứ thật sự gắn với Diệu vào mùa hè năm đó."
+                ],
+                answer: "Nhằm nhấn mạnh vào những kỉ niệm, trải nghiệm khó quên, những thứ thật sự gắn với Diệu vào mùa hè năm đó.",
+                hint: "Cách lặp lại cấu trúc này giúp làm nổi bật ý chính của mỗi đoạn.",
+                topic: "Biện pháp tu từ, nghệ thuật"
+            },
+            {
+                question: "Ý nghĩa của bài đọc là gì?",
+                options: [
+                    "Tất cả chúng ta nên học tập bạn Diệu, đó là hãy đi theo mẹ hái quả, đi thăm bà cụ trong làng, trong khu phố và đi ra chợ với mẹ vào mỗi kì nghỉ hè.",
+                    "Khám phá, trân trọng, yêu thương những con người, những thứ xung quanh ta, dù là nhỏ nhất hoàn toàn có thể mang lại cho ta những kỉ niệm đáng nhớ.",
+                    "Điều làm nên sự thành công phải là ở cái chí của người đó thay vì là ở hoàn cảnh gia đình, giống như Diệu nhà nghèo nhưng vẫn vươn lên.",
+                    "Cả B và C."
+                ],
+                answer: "Khám phá, trân trọng, yêu thương những con người, những thứ xung quanh ta, dù là nhỏ nhất hoàn toàn có thể mang lại cho ta những kỉ niệm đáng nhớ.",
+                hint: "Bài đọc muốn nhắn nhủ chúng ta về giá trị của những điều bình dị xung quanh.",
+                topic: "Ý nghĩa bài học"
+            }
+        ];
+
+        const quizBody = document.getElementById('quiz-body');
+        const submitBtn = document.getElementById('submit-btn');
+        const reviewBtn = document.getElementById('review-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const resultsContainer = document.getElementById('results');
+
+        let shuffledQuestions = [];
+        let userAnswers = {};
+        let isReviewMode = false;
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function buildQuiz() {
+            isReviewMode = false;
+            userAnswers = {};
+            quizBody.innerHTML = '';
+            resultsContainer.innerHTML = '';
+            resultsContainer.className = '';
+            submitBtn.style.display = 'inline-block';
+            reviewBtn.style.display = 'none';
+            retryBtn.style.display = 'none';
+
+            shuffledQuestions = shuffle([...quizData]);
+
+            shuffledQuestions.forEach((currentQuestion, questionIndex) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.classList.add('question');
+
+                const questionText = document.createElement('div');
+                questionText.classList.add('question-text');
+                questionText.innerText = `${questionIndex + 1}. ${currentQuestion.question}`;
+                questionDiv.appendChild(questionText);
+
+                const optionsDiv = document.createElement('div');
+                optionsDiv.classList.add('options');
+                
+                const shuffledOptions = shuffle([...currentQuestion.options]);
+
+                shuffledOptions.forEach(optionText => {
+                    const optionElement = document.createElement('div');
+                    optionElement.innerText = optionText;
+                    optionElement.addEventListener('click', () => {
+                        if (!isReviewMode) {
+                            // Bỏ chọn các lựa chọn khác trong cùng câu hỏi
+                            Array.from(optionsDiv.children).forEach(child => {
+                                child.classList.remove('selected');
+                            });
+                            // Chọn lựa chọn hiện tại
+                            optionElement.classList.add('selected');
+                            userAnswers[questionIndex] = optionText;
+                        }
+                    });
+                    optionsDiv.appendChild(optionElement);
+                });
+                questionDiv.appendChild(optionsDiv);
+
+                // Thêm phần Gợi ý
+                const hintContainer = document.createElement('div');
+                hintContainer.classList.add('hint-container');
+                const hintBtn = document.createElement('button');
+                hintBtn.classList.add('hint-btn');
+                hintBtn.innerText = 'Gợi ý';
+                const hintText = document.createElement('div');
+                hintText.classList.add('hint-text');
+                hintText.innerText = currentQuestion.hint;
+
+                hintBtn.onclick = () => {
+                    hintText.style.display = hintText.style.display === 'block' ? 'none' : 'block';
+                };
+
+                hintContainer.appendChild(hintBtn);
+                hintContainer.appendChild(hintText);
+                questionDiv.appendChild(hintContainer);
+                
+                quizBody.appendChild(questionDiv);
+            });
+        }
+
+        function showResults() {
+            let correctCount = 0;
+            const incorrectTopics = new Set();
+
+            shuffledQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.answer) {
+                    correctCount++;
+                } else {
+                    incorrectTopics.add(question.topic);
+                }
+            });
+
+            resultsContainer.innerHTML = `<h3>Kết quả làm bài</h3>
+                <p>Số câu trả lời đúng: ${correctCount} / ${shuffledQuestions.length}</p>
+                <p>Số câu trả lời sai: ${shuffledQuestions.length - correctCount} / ${shuffledQuestions.length}</p>`;
+            
+            if (incorrectTopics.size > 0) {
+                const noteDiv = document.createElement('div');
+                noteDiv.classList.add('note');
+                noteDiv.innerHTML = `<strong>Lưu ý:</strong> Em cần ôn lại các nội dung liên quan đến: ${[...incorrectTopics].join(', ')}.`;
+                resultsContainer.appendChild(noteDiv);
+            }
+
+            if (correctCount > shuffledQuestions.length / 2) {
+                resultsContainer.classList.add('pass');
+            } else {
+                resultsContainer.classList.add('fail');
+            }
+
+            submitBtn.style.display = 'none';
+            reviewBtn.style.display = 'inline-block';
+            retryBtn.style.display = 'inline-block';
+        }
+
+        function reviewAnswers() {
+            isReviewMode = true;
+            const questions = quizBody.getElementsByClassName('question');
+            
+            Array.from(questions).forEach((questionElement, index) => {
+                const currentQuestion = shuffledQuestions[index];
+                const options = questionElement.getElementsByClassName('options')[0].children;
+
+                Array.from(options).forEach(optionElement => {
+                    optionElement.style.cursor = 'default';
+                    if (optionElement.innerText === currentQuestion.answer) {
+                        optionElement.classList.add('correct');
+                    } else if (optionElement.innerText === userAnswers[index]) {
+                        optionElement.classList.add('incorrect');
+                    }
+                });
+            });
+
+            reviewBtn.style.display = 'none'; // Ẩn nút xem lại sau khi đã click
+        }
+
+        submitBtn.addEventListener('click', showResults);
+        reviewBtn.addEventListener('click', reviewAnswers);
+        retryBtn.addEventListener('click', buildQuiz);
+
+        // Bắt đầu bài trắc nghiệm khi trang được tải
+        buildQuiz();
+    </script>
+
+</body>
+</html>
